@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GlowUp">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f2f3">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>GlowUp, tracker progres kulit</title>
+<meta name="claude:search" content="Prototipe aplikasi GlowUp untuk memantau progres kulit wajah, tangan, kaki, siku, dan lutut dari foto, serta siklus haid dan mood. Pengguna memotret, mengkalibrasi warna dengan kartu putih, melihat skor per zona wajah, penanda jerawat, grafik tren, timelapse, kolase sebelum sesudah, laporan bulanan, jurnal produk dan rutinitas, challenge 30 hari, serta rekomendasi bahan skincare. Tampilan bersih ala aplikasi iPhone dengan nuansa putih dan blush, aksen rose, font Poppins.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f2f3,#121012);--card:light-dark(#ffffff,#1e1a1c);--ink:light-dark(#1d1a1b,#f5eef0);--mut:light-dark(#8d8387,#a99ea2);--line:light-dark(#efe6e8,#2e2729);--acc:light-dark(#d4567c,#f08aa8);--soft:light-dark(#fbe9ee,#3a2630);--ok:light-dark(#2f9468,#6fd6a5);--warn:light-dark(#c2603f,#ffab8a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Poppins,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:14px;border:0;background:var(--soft);color:var(--acc);padding:0 16px;font-weight:500}
+button:disabled{opacity:.4}
+button:focus-visible,input:focus-visible,textarea:focus-visible,img:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.pri{background:var(--acc);color:#fff}
+h1,h2{font-weight:600;line-height:1.1;margin:0;letter-spacing:-.02em}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:460px;margin:0 auto;min-height:100dvh;padding:env(safe-area-inset-top) 0 100px}
+.top{display:flex;align-items:center;gap:4px;padding:18px 16px 4px;min-height:64px}
+.top h2{font-size:32px;flex:1}.top.s h2{font-size:20px;text-align:center}
+.ib{width:44px;padding:0;background:transparent;font-size:22px;color:var(--acc)}
+.pad{padding:0 16px}.mut{color:var(--mut);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>button{flex:1}
+.sec{padding:20px 20px 6px;font-size:13px;color:var(--mut);font-weight:500}
+.box{margin:0 16px;background:var(--card);border-radius:18px;padding:14px 16px}
+.list{margin:0 16px;background:var(--card);border-radius:18px;overflow:hidden}
+.li{display:flex;align-items:center;gap:12px;padding:11px 14px;border:0;border-bottom:1px solid var(--line);background:transparent;width:100%;text-align:left;border-radius:0;color:var(--ink);font-weight:400;min-height:60px}
+.li:last-child{border-bottom:0}.li .t{flex:1}.li .t b{display:block;font-weight:500}
+nav{position:sticky;bottom:0;max-width:460px;margin:-84px auto 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px 4px calc(8px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:var(--mut);display:flex;flex-direction:column;align-items:center;font-size:11px;padding:2px;border-radius:12px;font-weight:500}
+nav button i{font-size:23px}nav button[aria-current=page]{color:var(--acc)}
+</style>
+<main id="app" aria-live="polite"></main>
+<nav id="nav" aria-label="Menu utama"></nav>
+<input type="file" id="cam" accept="image/*" hidden>
+
+<style>
+.hero{padding:4px 20px 8px}.hero h1{font-size:30px}.hero h1 span{color:var(--acc)}
+.stats{margin:12px 16px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.st{background:var(--card);border-radius:18px;padding:12px 14px}
+.st b{display:block;font-size:26px;font-weight:600;line-height:1.1}.st small{font-size:12px;color:var(--mut)}
+.ban{margin:8px 16px;background:var(--acc);color:#fff;border-radius:18px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+.ban i{font-size:26px}.ban div{flex:1}.ban button{background:#fff;color:var(--acc);min-height:38px}
+.ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:20px;background:var(--soft);color:var(--acc);flex:none;overflow:hidden}
+.ic img{width:100%;height:100%;object-fit:cover}
+.cnt{font-size:12px;font-weight:500;color:var(--mut)}
+.chips{display:flex;gap:6px;margin:6px 16px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chips button{min-height:36px;padding:0 14px;font-size:13px;background:var(--card);color:var(--ink);flex:none;border-radius:999px}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.wrap{flex-wrap:wrap;overflow:visible}
+.box .chips button{background:var(--bg);color:var(--ink)}
+.box .chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.ccal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.ccal span{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px;position:relative;border:1.5px solid transparent}
+.ccal .h{aspect-ratio:auto;color:var(--mut);font-size:11px}
+.ccal i{position:absolute;bottom:3px;width:5px;height:5px;border-radius:50%}
+.ccal .td{font-weight:600;text-decoration:underline}
+</style>
+
+<style>
+.stage{position:relative;margin:8px 16px;aspect-ratio:3/4;border-radius:22px;overflow:hidden;background:#2a2326;touch-action:manipulation}
+.stage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.stage svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.pill{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:rgba(20,16,18,.62);backdrop-filter:blur(8px);color:#fff;border-radius:999px;padding:6px 14px;font-size:12px;white-space:nowrap}
+.tag{position:absolute;top:12px;background:rgba(20,16,18,.6);color:#fff;border-radius:999px;padding:4px 10px;font-size:11px}
+.ck{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ck:last-child{border:0}.ck i{font-size:20px}.ok{color:var(--ok)}.no{color:var(--warn)}
+.scores{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 16px}
+.sc{background:var(--card);border-radius:16px;padding:10px 12px}
+.sc b{display:block;font-size:22px;font-weight:600;line-height:1.2}.sc small{font-size:11px;color:var(--mut)}
+.dl{font-size:11px;font-weight:600}.up{color:var(--ok)}.dn{color:var(--warn)}
+.zr{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.zr:last-child{border:0}.zr span{flex:1}
+.bar{flex:1.3;height:6px;border-radius:3px;background:var(--soft);position:relative;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:3px}
+textarea,input[type=text],input[type=date],input[type=number],input[type=time]{width:100%;border-radius:12px;border:0;background:var(--bg);padding:10px 12px;font-size:16px;min-height:44px}
+textarea{min-height:70px}
+label.sl{display:flex;align-items:center;gap:10px;margin:6px 20px;font-size:13px;color:var(--mut)}
+label.sl input{flex:1;accent-color:var(--acc)}
+.gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 16px}
+.th{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:3px solid transparent;padding:0;min-height:0;background:var(--card)}
+.th.sel{border-color:var(--acc)}.th img{width:100%;height:100%;object-fit:cover;display:block}
+.th span{position:absolute;left:0;right:0;bottom:0;background:rgba(20,16,18,.55);color:#fff;font-size:11px;padding:2px 6px;text-align:left}
+.empty{margin:16px;background:var(--card);border-radius:18px;padding:24px;text-align:center;color:var(--mut);font-size:14px}
+.empty i{font-size:36px;color:var(--acc);display:block;margin-bottom:6px}
+.side{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 16px}
+.side div{position:relative;aspect-ratio:3/4;border-radius:18px;overflow:hidden}.side img{width:100%;height:100%;object-fit:cover}
+.dlg{margin:12px 16px;background:var(--card);border-radius:18px;padding:16px;border:1px solid var(--acc)}
+.demo{font-size:12px;color:var(--mut);padding:6px 20px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-size:13px}
+.cal span{aspect-ratio:1;display:grid;place-items:center;border-radius:50%}
+.cal .h{color:var(--mut);font-size:11px;aspect-ratio:auto}.cal .on{background:var(--acc);color:#fff;font-weight:500}.cal .td{outline:1.5px solid var(--acc)}
+.tog{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tog:last-child{border:0}.tog input{width:22px;height:22px;accent-color:var(--acc)}
+.f2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fl{font-size:12px;color:var(--mut);display:block;margin-bottom:4px}
+.ch30{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;margin-top:10px}
+.ch30 span{aspect-ratio:1;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-size:11px;color:var(--mut)}
+.ch30 .d{background:var(--acc);color:#fff}.ch30 .n{outline:1.5px solid var(--acc)}
+.rec{padding:10px 0;border-bottom:1px solid var(--line)}.rec:last-child{border:0}
+.rec a{color:var(--acc);font-size:13px;margin-right:14px;text-decoration:none;font-weight:500}
+.big{font-size:40px;font-weight:600;line-height:1}
+</style>
+
+<style>
+.ring{display:block;margin:0 auto;width:200px;height:200px}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.moods button{flex-direction:column;display:flex;align-items:center;justify-content:center;gap:2px;min-height:64px;background:var(--bg);color:var(--mut);font-size:11px;border-radius:14px}
+.moods button i{font-size:26px}.moods button[aria-pressed=true]{background:var(--acc);color:#fff}
+.sos{margin:10px 16px;width:calc(100% - 32px);min-height:56px;border-radius:18px;background:var(--ink);color:var(--bg);font-size:15px;display:flex;align-items:center;justify-content:center;gap:8px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:110px}
+.bars span{flex:1;border-radius:3px 3px 0 0;min-height:3px}
+.breath{width:150px;height:150px;border-radius:50%;background:var(--soft);margin:10px auto;display:grid;place-items:center;transition:transform 4s ease-in-out;transform:scale(.6)}
+.breath b{font-weight:500;color:var(--acc);font-size:15px;text-align:center}
+details.ph{border-bottom:1px solid var(--line);padding:10px 0}details.ph:last-child{border:0}
+details.ph summary{cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:500;list-style:none;min-height:32px}
+details.ph summary::-webkit-details-marker{display:none}
+details.ph ul{margin:6px 0 0;padding-left:20px;font-size:14px;color:var(--mut)}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl td,.tbl th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}.tbl th{color:var(--mut);font-weight:500}
+</style>
+<script>
+{
+const AREAS=[
+ {id:'wajah_depan',label:'Wajah depan',g:'Wajah',guide:'face',face:1,ic:'ti-mood-smile',tip:'Tatap lurus ke kamera, rambut diikat, tanpa makeup. Pegang kartu putih di samping wajah untuk kalibrasi.'},
+ {id:'pipi_kiri',label:'Pipi kiri',g:'Wajah',guide:'side',face:1,ic:'ti-mood-smile',tip:'Tolehkan kepala sekitar 45° sampai pipi kiri menghadap kamera.'},
+ {id:'pipi_kanan',label:'Pipi kanan',g:'Wajah',guide:'side',face:1,ic:'ti-mood-smile',tip:'Tolehkan kepala sekitar 45° sampai pipi kanan menghadap kamera.'},
+ {id:'closeup',label:'Close-up area tertentu',g:'Wajah',guide:'joint',face:1,ic:'ti-zoom-in',tip:'Dekatkan kamera ke satu area (misalnya dagu atau dahi), area di tengah lingkaran.'},
+ {id:'tangan_kiri',label:'Punggung tangan kiri',g:'Tubuh',guide:'hand',ic:'ti-hand-stop',tip:'Tangan datar di permukaan polos, jari sedikit dibuka, foto dari atas.'},
+ {id:'tangan_kanan',label:'Punggung tangan kanan',g:'Tubuh',guide:'hand',ic:'ti-hand-stop',tip:'Tangan datar di permukaan polos, jari sedikit dibuka, foto dari atas.'},
+ {id:'kaki_kiri',label:'Punggung kaki kiri',g:'Tubuh',guide:'foot',ic:'ti-shoe',tip:'Foto dari atas, kaki lurus, lantai polos sebagai latar.'},
+ {id:'kaki_kanan',label:'Punggung kaki kanan',g:'Tubuh',guide:'foot',ic:'ti-shoe',tip:'Foto dari atas, kaki lurus, lantai polos sebagai latar.'},
+ {id:'siku_kiri',label:'Siku kiri',g:'Tubuh',guide:'joint',ic:'ti-stretching',tip:'Tekuk lengan sekitar 90°, siku di tengah lingkaran.'},
+ {id:'siku_kanan',label:'Siku kanan',g:'Tubuh',guide:'joint',ic:'ti-stretching',tip:'Tekuk lengan sekitar 90°, siku di tengah lingkaran.'},
+ {id:'lutut_kiri',label:'Lutut kiri',g:'Tubuh',guide:'joint',ic:'ti-walk',tip:'Duduk dengan kaki lurus, lutut di tengah lingkaran.'},
+ {id:'lutut_kanan',label:'Lutut kanan',g:'Tubuh',guide:'joint',ic:'ti-walk',tip:'Duduk dengan kaki lurus, lutut di tengah lingkaran.'}];
+const ZONES=[['Dahi',38,19,62,29],['Bawah mata',33,39,67,44],['Hidung',45,42,55,58],['Pipi kiri',26,49,41,62],['Pipi kanan',59,49,74,62],['Dagu',42,68,58,77]];
+const MET=[['L','Kecerahan',1],['a','Kemerahan',-1],['even','Kerataan',1],['oil','Kilap',-1],['spot','Noda gelap',-1],['tex','Tekstur',-1],['acne','Jerawat',-1],['dark','Lingkar gelap',-1]];
+const SKIN=['Normal','Kering','Berminyak','Kombinasi','Sensitif'],CONC=['Jerawat','Noda gelap','Kemerahan','Kusam','Pori besar','Kering & bersisik'];
+const RECS={'Jerawat':['Salicylic acid (BHA)','Niacinamide','Benzoyl peroxide dosis rendah'],'Noda gelap':['Vitamin C','Niacinamide','Sunscreen SPF 30+'],'Kemerahan':['Centella asiatica','Ceramide','Panthenol'],'Kusam':['Vitamin C','AHA (glycolic/lactic)','Sunscreen SPF 30+'],'Pori besar':['Niacinamide','Salicylic acid (BHA)','Clay mask'],'Kering & bersisik':['Ceramide','Hyaluronic acid','Urea (untuk siku & lutut)']};
+const A=id=>AREAS.find(a=>a.id===id)||AREAS[0],app=document.getElementById('app'),nav=document.getElementById('nav'),cam=document.getElementById('cam');
+const ls={get(k,d){try{const v=localStorage.getItem('rona_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('rona_'+k,JSON.stringify(v))}catch(e){}}};
+let photos=[],prof=ls.get('prof',null),prods=ls.get('prods',[]),jour=ls.get('jour',{}),cfg=ls.get('cfg',{remind:'07:00',chal:null}),onb=prof?-1:0,draft={skin:'',conc:[]};
+let cyc=ls.get('cyc',{starts:[],len:28,plen:5}),moods=ls.get('mood',{});
+let S={v:'home',area:null,id:null,cmp:[],sel:false,pend:null,mode:'slide',split:50,ghost:35,confirm:false,pa:null,pm:'L',pz:'all',month:0,grid:'all',calib:false,marks:true,tl:0,tlPlay:false,tlSpd:2,col:null,rmon:0,pt:'pagi',need:'Dipeluk',copied:false,brOn:false,pause:0};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=ts=>new Date(ts).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+const dk=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ofArea=id=>photos.filter(p=>p.area===id).sort((a,b)=>b.ts-a.ts);
+const loadImg=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.src=src});
+
+let db=null;
+function openDb(){return new Promise(r=>{try{const q=indexedDB.open('rona',1);q.onupgradeneeded=()=>q.result.createObjectStore('p',{keyPath:'id'});q.onsuccess=()=>{db=q.result;r()};q.onerror=()=>r()}catch(e){r()}})}
+function dbAll(){return new Promise(r=>{if(!db)return r([]);try{const q=db.transaction('p').objectStore('p').getAll();q.onsuccess=()=>r(q.result||[]);q.onerror=()=>r([])}catch(e){r([])}})}
+const dbDo=f=>{try{db&&f(db.transaction('p','readwrite').objectStore('p'))}catch(e){}};
+
+function guideSvg(a,ok){const c=ok?'#6fd6a5':'#ffffff',d='stroke="'+c+'" stroke-width="1.2" fill="none" stroke-dasharray="5 3.5"';
+ const s={face:'<ellipse cx="50" cy="47" rx="30" ry="33" '+d+'/>'+ZONES.map(z=>'<rect x="'+z[1]+'" y="'+z[2]+'" width="'+(z[3]-z[1])+'" height="'+(z[4]-z[2])+'" rx="2" fill="'+c+'" fill-opacity=".1" stroke="'+c+'" stroke-opacity=".45" stroke-width=".5"/>').join(''),
+ side:'<ellipse cx="50" cy="47" rx="28" ry="33" '+d+'/>',hand:'<rect x="20" y="12" width="60" height="76" rx="12" '+d+'/>',
+ foot:'<rect x="25" y="8" width="50" height="84" rx="20" '+d+'/>',joint:'<circle cx="50" cy="50" r="30" '+d+'/>'}[a.guide];
+ return '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">'+s+'</svg>'}
+function markSvg(m){if(!m.spots||!m.spots.length)return '';return '<svg viewBox="0 0 '+m.W+' '+m.H+'" preserveAspectRatio="xMidYMid slice" aria-hidden="true">'+m.spots.map(s=>'<circle cx="'+s[0]+'" cy="'+s[1]+'" r="'+Math.max(5,s[2])+'" fill="none" stroke="#ffd166" stroke-width="1.6"/>').join('')+'</svg>'}
+
+function lab(r,g,b){const f=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4};const R=f(r),G=f(g),B=f(b);
+ let x=(R*.4124+G*.3576+B*.1805)/.95047,y=R*.2126+G*.7152+B*.0722,z=(R*.0193+G*.1192+B*.9505)/1.08883;
+ const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=h(x);y=h(y);z=h(z);return[116*y-16,500*(x-y)]}
+
+function stats(d,W,H,x0,y0,x1,y1){let s=0,n=0,cl=0,ls=0,ls2=0,lab1=0,aL=0,bL=0,na=0,nb=0,Ls=0,Ls2=0,As=0,Lv=[];
+ const Y=(i,j)=>{const k=(j*W+i)*4;return .299*d[k]+.587*d[k+1]+.114*d[k+2]};
+ for(let j=Math.max(1,Math.floor(H*y0));j<Math.min(H-1,H*y1);j+=2)for(let i=Math.max(1,Math.floor(W*x0));i<Math.min(W-1,W*x1);i+=2){
+  const v=Y(i,j);s+=v;n++;if(v>245)cl++;const l=4*v-Y(i-1,j)-Y(i+1,j)-Y(i,j-1)-Y(i,j+1);ls+=l;ls2+=l*l;lab1+=Math.abs(l);
+  if(i<W/2){aL+=v;na++}else{bL+=v;nb++}const k=(j*W+i)*4,[L,a]=lab(d[k],d[k+1],d[k+2]);Ls+=L;Ls2+=L*L;As+=a;Lv.push(L)}
+ n=Math.max(n,1);const Lm=Ls/n,sd=Math.sqrt(Math.max(0,Ls2/n-Lm*Lm)),lm=ls/n;
+ return{bright:s/n,clip:cl/n,uneven:Math.abs(aL/Math.max(na,1)-bL/Math.max(nb,1)),sharp:ls2/n-lm*lm,L:Lm,a:As/n,
+  even:Math.max(0,Math.min(100,100-sd*4)),oil:100*Lv.filter(v=>v>Lm+18).length/n,spot:100*Lv.filter(v=>v<Lm-12).length/n,tex:Math.min(100,lab1/n*4)}}
+
+function acne(d,W,H,face){const am=new Float32Array(W*H),Lm=new Float32Array(W*H);
+ for(let i=0;i<W*H;i++){const [L,a]=lab(d[i*4],d[i*4+1],d[i*4+2]);Lm[i]=L;am[i]=a}
+ const ii=new Float64Array((W+1)*(H+1));for(let y=0;y<H;y++){let r=0;for(let x=0;x<W;x++){r+=am[y*W+x];ii[(y+1)*(W+1)+x+1]=ii[y*(W+1)+x+1]+r}}
+ const R=12,box=(x,y)=>{const x0=Math.max(0,x-R),y0=Math.max(0,y-R),x1=Math.min(W,x+R),y1=Math.min(H,y+R);return(ii[y1*(W+1)+x1]-ii[y0*(W+1)+x1]-ii[y1*(W+1)+x0]+ii[y0*(W+1)+x0])/((x1-x0)*(y1-y0))};
+ const inside=(x,y)=>face?((x/W-.5)/.27)**2+((y/H-.49)/.3)**2<1:x>W*.2&&x<W*.8&&y>H*.15&&y<H*.85;
+ const c=new Uint8Array(W*H);for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){const i=y*W+x;if(inside(x,y)&&Lm[i]>25&&Lm[i]<88&&am[i]-box(x,y)>7)c[i]=1}
+ const spots=[],st=[];for(let i=0;i<W*H;i++)if(c[i]){let n=0,sx=0,sy=0;st.push(i);c[i]=0;while(st.length){const k=st.pop(),x=k%W,y=(k/W)|0;n++;sx+=x;sy+=y;
+  for(const q of[k-1,k+1,k-W,k+W])if(q>=0&&q<W*H&&c[q]){c[q]=0;st.push(q)}}if(n>=5&&n<=180)spots.push([Math.round(sx/n),Math.round(sy/n),Math.round(Math.sqrt(n)*1.2)])}
+ return spots.slice(0,60)}
+
+function analyze(img,area){const a=A(area),W=360,H=Math.round(W*img.height/img.width),c=document.createElement('canvas');c.width=W;c.height=H;
+ const x=c.getContext('2d');x.drawImage(img,0,0,W,H);const d=x.getImageData(0,0,W,H).data,m=stats(d,W,H,.3,.25,.7,.75);m.W=W;m.H=H;
+ if(a.guide==='face'){m.zones={};ZONES.forEach(z=>{const q=stats(d,W,H,z[1]/100,z[2]/100,z[3]/100,z[4]/100);m.zones[z[0]]={L:q.L,a:q.a,even:q.even,oil:q.oil,spot:q.spot,tex:q.tex}});
+  m.dark=Math.max(0,(m.zones['Pipi kiri'].L+m.zones['Pipi kanan'].L)/2-m.zones['Bawah mata'].L)}
+ m.spots=a.face||a.guide==='joint'?acne(d,W,H,a.guide==='face'||a.guide==='side'):[];m.acne=m.spots.length;
+ m.conf=Math.max(10,100-checks(m,a.face).filter(c=>!c[0]).length*30-(m.calib?0:10));return m}
+
+function checks(m,face){return[
+ m.bright<60?[0,'Terlalu gelap, cari tempat lebih terang']:m.bright>215||m.clip>.1?[0,'Terlalu silau, hindari cahaya langsung']:[1,'Cahaya cukup'],
+ face?(m.uneven>30?[0,'Cahaya tidak rata di kiri dan kanan wajah']:[1,'Cahaya rata']):null,
+ m.sharp<15?[0,'Kurang tajam, tahan HP lebih stabil']:[1,'Foto tajam'],
+ m.calib?[1,'Warna sudah dikalibrasi kartu putih']:[0,'Belum dikalibrasi, ketuk kartu putih di foto']].filter(Boolean)}
+
+const doneDay=k=>photos.some(p=>dk(p.ts)===k)||(jour[k]&&(jour[k].pagi||jour[k].malam));
+function streak(){let n=0,t=new Date();if(!doneDay(dk(t)))t.setDate(t.getDate()-1);while(doneDay(dk(t))){n++;t.setDate(t.getDate()-1)}return n}
+
+const fmt=(k,v)=>v==null||isNaN(v)?'–':k==='a'||k==='dark'?(+v).toFixed(1):(+v).toFixed(0);
+const metsFor=m=>MET.filter(([k])=>m[k]!=null);
+function scoreCards(m,prev){return '<div class="scores">'+metsFor(m).map(([k,n,good])=>{const dv=prev&&prev[k]!=null?m[k]-prev[k]:null;
+ return '<div class="sc"><small>'+n+'</small><b>'+fmt(k,m[k])+'</b>'+(dv!=null?'<span class="dl '+(dv*good>=0?'up':'dn')+'">'+(dv>=0?'+':'')+dv.toFixed(1)+'</span>':'')+'</div>'}).join('')+'</div>'}
+function zoneBox(m){if(!m.zones)return '';const mx=Math.max(...Object.values(m.zones).map(z=>z.a),1);
+ return '<div class="sec">Kemerahan per zona</div><div class="box" style="padding:4px 16px">'+Object.entries(m.zones).map(([z,v])=>'<div class="zr"><span>'+z+'</span><div class="bar"><i style="width:'+Math.max(4,Math.min(100,v.a/mx*100))+'%"></i></div><b style="width:40px;text-align:right;font-weight:500">'+v.a.toFixed(1)+'</b></div>').join('')+'</div>'}
+
+const val=(p,k,z)=>z&&z!=='all'&&p.m.zones?(p.m.zones[z]||{})[k]:p.m[k];
+function chart(){const ps=ofArea(S.pa).slice().reverse(),pts=ps.map(p=>[p.ts,val(p,S.pm,S.pz)]).filter(q=>q[1]!=null);
+ if(pts.length<2)return '<p class="mut" style="margin:8px 0;text-align:center">Perlu minimal 2 foto di area ini untuk melihat tren.</p>';
+ const W=320,H=170,t0=pts[0][0],t1=pts[pts.length-1][0],vs=pts.map(q=>q[1]),lo=Math.min(...vs),hi=Math.max(...vs),r=(hi-lo)||1;
+ const X=t=>20+(t-t0)/((t1-t0)||1)*(W-40),Yv=v=>H-28-(v-lo)/r*(H-56);
+ const mk=prods.filter(p=>{const t=new Date(p.start).getTime();return t>=t0&&t<=t1}).map(p=>{const x=X(new Date(p.start).getTime());return '<line x1="'+x+'" x2="'+x+'" y1="10" y2="'+(H-22)+'" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 3"/><text x="'+(x+3)+'" y="18" font-size="10" fill="currentColor">'+esc(p.name.slice(0,14))+'</text>'}).join('');
+ return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;color:var(--mut)" role="img" aria-label="Tren '+MET.find(m=>m[0]===S.pm)[1]+' dari '+fmt(S.pm,vs[0])+' ke '+fmt(S.pm,vs[vs.length-1])+'">'+mk+
+ '<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="'+pts.map(q=>X(q[0])+','+Yv(q[1])).join(' ')+'"/>'+
+ pts.map(q=>'<circle cx="'+X(q[0])+'" cy="'+Yv(q[1])+'" r="3.5" fill="var(--acc)"/>').join('')+
+ '<text x="20" y="'+(H-6)+'" font-size="11" fill="currentColor">'+fd(t0)+'</text><text x="'+(W-20)+'" y="'+(H-6)+'" font-size="11" fill="currentColor" text-anchor="end">'+fd(t1)+'</text>'+
+ '<text x="'+(W-20)+'" y="'+(Yv(vs[vs.length-1])-8)+'" font-size="13" font-weight="600" fill="var(--acc)" text-anchor="end">'+fmt(S.pm,vs[vs.length-1])+'</text></svg>'}
+
+function prodImpact(){const ps=ofArea(S.pa),[k,n,good]=MET.find(m=>m[0]===S.pm),avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+ const rows=prods.map(p=>{const t=new Date(p.start).getTime(),b=ps.filter(x=>x.ts<t).slice(0,3).map(x=>val(x,k,S.pz)).filter(v=>v!=null),af=ps.filter(x=>x.ts>=t).slice(0,3).map(x=>val(x,k,S.pz)).filter(v=>v!=null);
+  if(!b.length||!af.length)return '<div class="zr"><span>'+esc(p.name)+'</span><span class="mut">Butuh foto sebelum &amp; sesudah '+fd(t)+'</span></div>';
+  const B=avg(b),F=avg(af),pc=B?(F-B)/Math.abs(B)*100:0,better=pc*good>=0;
+  return '<div class="zr"><span>'+esc(p.name)+'<br><span class="mut">sejak '+fd(t)+'</span></span><b class="'+(better?'up':'dn')+'" style="font-weight:600">'+n+' '+(pc>=0?'+':'')+pc.toFixed(0)+'%</b></div>'});
+ return rows.length?'<div class="box" style="padding:4px 16px">'+rows.join('')+'</div>':'<div class="box mut">Tambahkan produk di tab Jurnal untuk melihat efeknya.</div>'}
+
+function calendar(){const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+S.month,1),days=new Set(photos.map(p=>dk(p.ts))),first=(d.getDay()+6)%7,n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ let h=['S','S','R','K','J','S','M'].map(x=>'<span class="h">'+x+'</span>').join('')+'<span></span>'.repeat(first);
+ for(let i=1;i<=n;i++){const k=dk(new Date(d.getFullYear(),d.getMonth(),i));h+='<span class="'+(days.has(k)?'on ':'')+(k===dk(now)?'td':'')+'">'+i+'</span>'}
+ return '<div class="box"><div class="row" style="align-items:center;margin-bottom:6px"><button class="ib" data-a="mon" data-d="-1" aria-label="Bulan sebelumnya"><i class="ti ti-chevron-left"></i></button><b style="flex:1;text-align:center;font-weight:500">'+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</b><button class="ib" data-a="mon" data-d="1" aria-label="Bulan berikutnya"><i class="ti ti-chevron-right"></i></button></div><div class="cal">'+h+'</div></div>'}
+
+function tips(){const out=[],l=photos.filter(p=>A(p.area).guide==='face').sort((a,b)=>b.ts-a.ts)[0],k=dk(Date.now()),j=jour[k]||{};
+ if(l){const m=l.m;if(m.oil>12)out.push('Kilap di wajah cukup tinggi. Coba pembersih lembut dan pelembap ringan berbahan gel.');
+  if(m.a>14)out.push('Kemerahan terlihat cukup tinggi. Hindari scrub dan pilih bahan menenangkan seperti centella.');
+  if(m.spot>12)out.push('Noda gelap terdeteksi lumayan banyak. Sunscreen setiap pagi paling berpengaruh untuk noda.');
+  if(m.acne>5)out.push('Ada beberapa titik kemerahan kecil. Jangan dipencet, dan ganti sarung bantal lebih sering.');
+  if(m.dark>6)out.push('Area bawah mata lebih gelap dari pipi. Tidur cukup dan kompres dingin bisa membantu.')}
+ if(j.tidur&&+j.tidur<6)out.push('Tidurmu kemarin kurang dari 6 jam. Kurang tidur sering membuat kulit kusam.');
+ if(j.air&&+j.air<6)out.push('Coba tambah minum air hari ini.');
+ if(!out.length)out.push(l?'Skormu stabil. Pertahankan rutinitas dan foto di jam yang sama.':'Ambil foto wajah depan dulu untuk mendapatkan saran.');return out}
+
+async function collage(o,n){const c=document.createElement('canvas');c.width=1080;c.height=810;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,1080,810);
+ const draw=(im,dx)=>{const w=520,h=693,s=Math.max(w/im.width,h/im.height),sw=w/s,sh=h/s;x.save();x.beginPath();x.roundRect?x.roundRect(dx,20,w,h,28):x.rect(dx,20,w,h);x.clip();x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,dx,20,w,h);x.restore()};
+ const [a,b]=await Promise.all([loadImg(o.img),loadImg(n.img)]);draw(a,20);draw(b,540);x.fillStyle='#1d1a1b';x.font='500 28px Poppins, sans-serif';
+ x.fillText('Sebelum · '+fd(o.ts),24,765);x.fillText('Sesudah · '+fd(n.ts),544,765);x.fillStyle='#d4567c';x.font='600 30px Poppins, sans-serif';x.textAlign='right';x.fillText('GlowUp',1056,765);
+ return c.toDataURL('image/jpeg',.9)}
+
+function reportHtml(){const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+S.rmon,1),e=new Date(d.getFullYear(),d.getMonth()+1,1),inM=t=>t>=d.getTime()&&t<e.getTime();
+ const ps=photos.filter(p=>inM(p.ts)),js=Object.entries(jour).filter(([k])=>inM(new Date(k).getTime())).map(x=>x[1]),av=(a)=>a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1):'–';
+ const areas=[...new Set(ps.map(p=>p.area))].map(id=>{const xs=ps.filter(p=>p.area===id).sort((a,b)=>a.ts-b.ts),f=xs[0].m,l=xs[xs.length-1].m;
+  return '<div class="rec"><b style="font-weight:500">'+A(id).label+'</b> <span class="mut">· '+xs.length+' foto</span><br>'+metsFor(l).slice(0,6).map(([k,n,g])=>{const dv=l[k]-(f[k]??l[k]);return '<span class="mut">'+n+' </span><span class="'+(dv*g>=0?'up':'dn')+'">'+(dv>=0?'+':'')+dv.toFixed(1)+'</span>'}).join(' · ')+'</div>'}).join('');
+ return `<div class="box"><div class="row" style="align-items:center"><button class="ib" data-a="rmon" data-d="-1" aria-label="Bulan sebelumnya"><i class="ti ti-chevron-left"></i></button><b style="flex:1;text-align:center;font-weight:500">${d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})}</b><button class="ib" data-a="rmon" data-d="1" aria-label="Bulan berikutnya"><i class="ti ti-chevron-right"></i></button></div></div>
+ <div class="stats"><div class="st"><b>${ps.length}</b><small>foto</small></div><div class="st"><b>${js.filter(j=>j.pagi&&j.malam).length}</b><small>hari rutin lengkap</small></div><div class="st"><b>${av(js.map(j=>+j.tidur).filter(Boolean))}</b><small>rata-rata tidur (jam)</small></div></div>
+ <div class="sec">Perubahan per area (awal → akhir bulan)</div><div class="box">${areas||'<span class="mut">Belum ada foto di bulan ini.</span>'}</div>
+ <div class="sec">Untuk dokter kulit</div><div class="box" style="font-size:14px">Profil: ${esc(prof?(prof.skin||'-')+(prof.conc.length?', keluhan '+prof.conc.join(', ').toLowerCase():''):'-')}.<br>Produk aktif: ${prods.length?prods.map(p=>esc(p.name)+' ('+p.time+', sejak '+fd(p.start)+')').join('; '):'-'}.<br>Rata-rata air: ${av(js.map(j=>+j.air).filter(Boolean))} gelas/hari, stres: ${av(js.map(j=>+j.stres).filter(Boolean))}/5.<br><span class="mut">Skor adalah perkiraan kosmetik dari foto, bukan hasil pemeriksaan medis.</span></div>
+ <p class="demo">Simpan laporan dengan screenshot. Ekspor PDF segera hadir.</p>`}
+
+const DAY=864e5,dnum=k=>{const [y,m,d]=k.split('-').map(Number);return new Date(y,m-1,d).getTime()};
+const PH={
+ menstruasi:{n:'Menstruasi',c:'#d4567c',ic:'ti-droplet',e:'Energi rendah',do:['Kurangi jadwal, pilih tugas ringan','Gerak lembut: jalan santai, stretching, yoga','Kompres hangat untuk kram','Tidur lebih awal'],skin:['Kulit bisa lebih kering dan sensitif','Pakai pelembap yang menenangkan','Hindari eksfoliasi dan produk baru']},
+ folikular:{n:'Folikular',c:'#6fae96',ic:'ti-plant-2',e:'Energi naik',do:['Waktu bagus untuk mulai hal baru dan rencana besar','Olahraga yang lebih aktif','Jadwalkan pertemuan dan tugas berat di sini'],skin:['Kulit biasanya paling stabil','Waktu tepat mencoba produk baru','Eksfoliasi ringan boleh']},
+ ovulasi:{n:'Ovulasi',c:'#e8a054',ic:'ti-sun',e:'Energi puncak',do:['Cocok untuk presentasi, ngobrol, dan acara sosial','Manfaatkan untuk tugas yang butuh percaya diri'],skin:['Kulit cenderung cerah','Kilap bisa mulai naik, pakai pelembap ringan','Jangan lupa sunscreen']},
+ luteal:{n:'Luteal',c:'#9a83cc',ic:'ti-moon',e:'Energi turun, lebih sensitif',do:['Kurangi komitmen di minggu terakhir sebelum haid','Tunda keputusan besar dan chat yang emosional','Kurangi kafein, gula, dan garam','Siapkan waktu sendiri dan tidur cukup'],skin:['Minyak dan jerawat sering naik','Pembersih lembut, niacinamide atau BHA','Jangan memencet jerawat']}};
+const EMO=['Sedih','Cemas','Mudah marah','Sensitif','Overthinking','Kesepian','Tenang','Semangat'],SYM=['Kram','Kembung','Sakit kepala','Nyeri payudara','Lelah','Susah tidur','Nafsu makan naik','Jerawat'];
+const MOODI=[['ti-mood-cry','Berat'],['ti-mood-sad','Sedih'],['ti-mood-empty','Biasa'],['ti-mood-smile','Baik'],['ti-mood-happy','Senang']];
+function cycLen(){const st=cyc.starts.slice().sort(),d=[];for(let i=1;i<st.length;i++){const x=Math.round((dnum(st[i])-dnum(st[i-1]))/DAY);if(x>=18&&x<=45)d.push(x)}return d.length?Math.round(d.slice(-6).reduce((a,b)=>a+b,0)/Math.min(6,d.length)):cyc.len}
+function phaseOf(day,L){const ov=L-14;if(day<=cyc.plen)return 'menstruasi';if(day<ov-1)return 'folikular';if(day<=ov+1)return 'ovulasi';return 'luteal'}
+function cycInfo(ts){const st=cyc.starts.slice().sort();if(!st.length)return null;ts=new Date(ts??Date.now()).setHours(0,0,0,0);let s=null;for(const k of st)if(dnum(k)<=ts)s=k;if(!s)return null;
+ const L=cycLen(),day=Math.round((ts-dnum(s))/DAY)+1;return{L,day,start:s,phase:phaseOf(day,L),next:dnum(s)+L*DAY}}
+function moodByDay(){const L=cycLen(),b=Array.from({length:L},()=>[]),cycles=new Set();
+ for(const [k,v] of Object.entries(moods)){if(!v.m)continue;const ci=cycInfo(dnum(k));if(ci&&ci.day<=L){b[ci.day-1].push(v.m);cycles.add(ci.start)}}
+ return{L,avg:b.map(x=>x.length?x.reduce((a,c)=>a+c,0)/x.length:null),cycles:cycles.size}}
+function hardWindow(){const {L,avg,cycles}=moodByDay();if(cycles>=2){let best=null,cur=null;avg.forEach((v,i)=>{if(v!=null&&v<=2.6){cur=cur?[cur[0],i+1]:[i+1,i+1];if(!best||cur[1]-cur[0]>best[1]-best[0])best=cur}else if(v!=null)cur=null});if(best)return{a:best[0],b:best[1],learned:1}}
+ return{a:L-4,b:L,learned:0}}
+function alertHtml(){const ci=cycInfo();if(!ci)return '';const w=hardWindow(),d=ci.day;
+ if(d>=w.a&&d<=w.b)return '<div class="ban" style="background:#9a83cc"><i class="ti ti-heart-handshake"></i><div><b style="font-weight:500">Hari yang biasanya berat</b><br><span style="font-size:13px">Pelan-pelan saja hari ini. Perasaanmu valid.</span></div><button data-a="go" data-v="calm">Tenangkan</button></div>';
+ const until=w.a-d;if(until>0&&until<=3)return '<div class="ban" style="background:#9a83cc"><i class="ti ti-bell-heart"></i><div><b style="font-weight:500">'+until+' hari lagi masuk fase sensitif</b><br><span style="font-size:13px">Kurangi jadwal dan siapkan waktu istirahat.</span></div></div>';return ''}
+function ring(ci){const C=2*Math.PI*70,L=ci.L,ov=L-14,seg=[['menstruasi',0,cyc.plen],['folikular',cyc.plen,ov-2],['ovulasi',ov-2,ov+1],['luteal',ov+1,L]],an=(Math.min(ci.day,L)-.5)/L*2*Math.PI-Math.PI/2;
+ return '<svg class="ring" viewBox="0 0 180 180" role="img" aria-label="Hari ke-'+ci.day+' dari '+L+', fase '+PH[ci.phase].n+'">'+seg.map(([p,a,b])=>'<circle r="70" cx="90" cy="90" fill="none" stroke="'+PH[p].c+'" stroke-width="14" stroke-opacity="'+(p===ci.phase?1:.35)+'" stroke-dasharray="'+Math.max(1,(b-a)/L*C-3)+' '+C+'" stroke-dashoffset="'+(-a/L*C)+'" transform="rotate(-90 90 90)"/>').join('')+
+ '<circle cx="'+(90+70*Math.cos(an))+'" cy="'+(90+70*Math.sin(an))+'" r="10" fill="var(--card)" stroke="'+PH[ci.phase].c+'" stroke-width="4"/><text x="90" y="72" text-anchor="middle" font-size="12" fill="var(--mut)">Hari ke</text><text x="90" y="106" text-anchor="middle" font-size="38" font-weight="600" fill="var(--ink)">'+ci.day+'</text><text x="90" y="128" text-anchor="middle" font-size="13" fill="'+PH[ci.phase].c+'" font-weight="500">'+PH[ci.phase].n+'</text></svg>'}
+function skinByPhase(){const g={};photos.filter(p=>A(p.area).guide==='face').forEach(p=>{const ci=cycInfo(p.ts);if(!ci)return;(g[ci.phase]=g[ci.phase]||[]).push(p.m)});
+ const ks=Object.keys(PH).filter(k=>g[k]);if(!ks.length)return '<p class="mut" style="margin:0">Foto wajah depan di berbagai fase untuk melihat hubungannya.</p>';
+ const av=(a,k)=>(a.reduce((s,m)=>s+(m[k]||0),0)/a.length);return '<table class="tbl"><tr><th>Fase</th><th>Foto</th><th>Jerawat</th><th>Kilap</th></tr>'+ks.map(k=>'<tr><td><span class="dot" style="display:inline-block;background:'+PH[k].c+';vertical-align:-1px"></span> '+PH[k].n+'</td><td>'+g[k].length+'</td><td>'+av(g[k],'acne').toFixed(1)+'</td><td>'+av(g[k],'oil').toFixed(1)+'</td></tr>').join('')+'</table>'}
+function cardText(){const ci=cycInfo(),ph=ci?PH[ci.phase].n.toLowerCase():'sensitif';return 'Hai, aku lagi di fase '+ph+' dan perasaanku lagi gampang naik turun. Kalau aku tiba-tiba nangis atau kesal, itu bukan karena kamu. Yang aku butuhkan sekarang: '+S.need.toLowerCase()+'. Makasih udah ngerti ya.'}
+
+function cycCal(){const now=new Date(),d=new Date(now.getFullYear(),now.getMonth()+(S.cmon||0),1),first=(d.getDay()+6)%7,n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+ let h=['S','S','R','K','J','S','M'].map(x=>'<span class="h">'+x+'</span>').join('')+'<span></span>'.repeat(first);
+ for(let i=1;i<=n;i++){const t=new Date(d.getFullYear(),d.getMonth(),i),k=dk(t),ci=cycInfo(t),m=moods[k];let st='',cls=k===dk(now)?'td':'';
+  if(ci){let day=ci.day,pred=day>ci.L||t>now;if(day>ci.L)day=((day-1)%ci.L)+1;const ph=phaseOf(day,ci.L),c=PH[ph].c;
+   if(ph==='menstruasi')st=pred?'border:1.5px dashed '+c+';color:'+c:'background:'+c+';color:#fff';else st='background:color-mix(in srgb,'+c+' 20%,transparent)'}
+  const md=m&&m.m?'<i style="background:'+(m.m<=2?'var(--warn)':m.m===3?'var(--mut)':'var(--ok)')+'"></i>':'';
+  h+='<span class="'+cls+'" style="'+st+'">'+i+md+'</span>'}
+ return '<div class="box"><div class="row" style="align-items:center;margin-bottom:6px"><button class="ib" data-a="cmon" data-d="-1" aria-label="Bulan sebelumnya"><i class="ti ti-chevron-left"></i></button><b style="flex:1;text-align:center;font-weight:500">'+d.toLocaleDateString('id-ID',{month:'long',year:'numeric'})+'</b><button class="ib" data-a="cmon" data-d="1" aria-label="Bulan berikutnya"><i class="ti ti-chevron-right"></i></button></div><div class="ccal">'+h+'</div>'+
+ '<div class="row mut" style="gap:12px;margin-top:10px;font-size:12px"><span style="display:flex;align-items:center;gap:5px"><span class="dot" style="background:#d4567c"></span>Haid</span><span style="display:flex;align-items:center;gap:5px"><span class="dot" style="border:1.5px dashed #d4567c;background:transparent"></span>Perkiraan haid</span><span style="display:flex;align-items:center;gap:5px"><span class="dot" style="background:color-mix(in srgb,#9a83cc 35%,transparent)"></span>Warna fase</span><span style="display:flex;align-items:center;gap:5px"><span class="dot" style="width:6px;height:6px;background:var(--ok)"></span>Mood tercatat</span></div></div>'}
+let brT=null,paT=null;
+function breathStop(){clearTimeout(brT);brT=null;S.brOn=false}
+function breathRun(){const el=document.getElementById('br');if(!el){breathStop();return}const st=[['Tarik napas',4,1],['Tahan',4,1],['Hembuskan',6,.6]];let i=0;
+ const step=()=>{const e=document.getElementById('br');if(!e||!S.brOn)return;const [t,sec,sc]=st[i%3];e.style.transitionDuration=sec+'s';e.style.transform='scale('+sc+')';e.firstChild.textContent=t;i++;brT=setTimeout(step,sec*1000)};step()}
+function pauseTick(){const e=document.getElementById('pz');if(!S.pause||Date.now()>=S.pause){clearInterval(paT);paT=null;S.pause=0;if(e)e.textContent='Selesai. Sekarang rasanya bagaimana?';return}const r=Math.ceil((S.pause-Date.now())/1000);if(e)e.textContent=Math.floor(r/60)+':'+String(r%60).padStart(2,'0')}
+function cycReport(){const days=[];for(let i=0;i<42;i++){const t=new Date();t.setDate(t.getDate()-i);const k=dk(t),m=moods[k],ci=cycInfo(t);if(m&&(m.m||(m.sym||[]).length))days.push([k,ci,m])}
+ const by={};days.forEach(([k,ci,m])=>{if(!ci)return;const b=by[ci.phase]=by[ci.phase]||{n:0,s:0,emo:{},sym:{}};b.n++;if(m.m)b.s+=m.m;(m.emo||[]).forEach(x=>b.emo[x]=(b.emo[x]||0)+1);(m.sym||[]).forEach(x=>b.sym[x]=(b.sym[x]||0)+1)});
+ const top2=o=>Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>x[0]).join(', ')||'–';const st=cyc.starts.slice().sort(),lens=[];for(let i=1;i<st.length;i++)lens.push(Math.round((dnum(st[i])-dnum(st[i-1]))/DAY));
+ return `<div class="box" style="font-size:14px"><b style="font-weight:500">Siklus</b><br>Rata-rata panjang siklus: ${cycLen()} hari. Tercatat: ${lens.length?lens.join(', ')+' hari':'belum cukup data'}. Lama haid: ±${cyc.plen} hari.</div>
+ <div class="sec">Ringkasan per fase (6 minggu terakhir)</div><div class="box"><table class="tbl"><tr><th>Fase</th><th>Hari</th><th>Mood rata-rata (1–5)</th><th>Paling sering</th></tr>${Object.keys(PH).filter(k=>by[k]).map(k=>'<tr><td>'+PH[k].n+'</td><td>'+by[k].n+'</td><td>'+(by[k].s/by[k].n).toFixed(1)+'</td><td>'+esc(top2(by[k].emo))+'<br><span class="mut">'+esc(top2(by[k].sym))+'</span></td></tr>').join('')||'<tr><td colspan="4" class="mut">Belum ada check-in.</td></tr>'}</table></div>
+ <div class="sec">Catatan harian</div><div class="box"><table class="tbl"><tr><th>Tanggal</th><th>Hari</th><th>Mood</th><th>Gejala</th></tr>${days.map(([k,ci,m])=>'<tr><td>'+fd(dnum(k))+'</td><td>'+(ci?ci.day+' · '+PH[ci.phase].n:'–')+'</td><td>'+(m.m?MOODI[m.m-1][1]:'–')+'</td><td>'+esc([...(m.emo||[]),...(m.sym||[])].join(', ')||'–')+'</td></tr>').join('')||'<tr><td colspan="4" class="mut">Belum ada data.</td></tr>'}</table></div>
+ <p class="demo">Catat setiap hari selama minimal 2 siklus, lalu tunjukkan laporan ini ke dokter. Pola mood yang berat dan berulang sebelum haid bisa diperiksa dan ditangani.</p>`}
+const top=(t,back,extra)=>'<div class="top'+(back?' s':'')+'">'+(back?'<button class="ib" data-a="'+back+'" aria-label="Kembali"><i class="ti ti-chevron-left"></i></button>':'')+'<h2>'+t+'</h2>'+(extra||(back?'<span style="width:44px"></span>':''))+'</div>';
+const chip=(a,v,on,txt)=>'<button data-a="'+a+'" data-v="'+v+'" aria-pressed="'+on+'">'+txt+'</button>';
+const V={
+ onb0:()=>`<div style="padding:72px 24px 0"><div class="ic" style="width:64px;height:64px;font-size:30px"><i class="ti ti-sparkles"></i></div>
+ <h1 style="font-size:36px;margin-top:20px">Kulitmu,<br><span style="color:var(--acc)">dari hari ke hari.</span></h1>
+ <p class="mut" style="font-size:15px">Pantau progres kulit wajah dan tubuh dari foto yang konsisten.</p></div>
+ <div class="list" style="margin-top:20px">${[['ti-lock','Privat','Foto diproses dan disimpan hanya di perangkatmu.'],['ti-focus-centered','Konsisten','Panduan posisi, kalibrasi warna, dan bayangan foto lalu.'],['ti-heart','Bukan diagnosis','Untuk memantau perubahan kosmetik.']].map(x=>'<div class="li"><span class="ic"><i class="ti '+x[0]+'"></i></span><span class="t"><b>'+x[1]+'</b><span class="mut">'+x[2]+'</span></span></div>').join('')}</div>
+ <div class="pad" style="margin-top:20px"><button class="pri" data-a="onb" data-v="1" style="width:100%">Mulai</button></div>`,
+ onb1:()=>`${top('Tentang kulitmu')}<p class="pad mut">Supaya GlowUp menyorot hal yang penting buatmu.</p>
+ <div class="sec">Jenis kulit</div><div class="chips wrap">${SKIN.map(s=>chip('skin',s,draft.skin===s,s)).join('')}</div>
+ <div class="sec">Keluhan utama</div><div class="chips wrap">${CONC.map(s=>chip('conc',s,draft.conc.includes(s),s)).join('')}</div>
+ <div class="pad" style="margin-top:24px"><button class="pri" data-a="onb" data-v="2" style="width:100%">Lanjut</button></div>`,
+ onb2:()=>`${top('Kebiasaan foto')}<p class="pad mut">Foto di jam dan tempat yang sama supaya cahayanya mirip.</p>
+ <div class="sec">Jam pengingat</div><div class="box"><input type="time" id="rem" value="${cfg.remind}" aria-label="Jam pengingat"></div>
+ <div class="sec">Siapkan</div><div class="list">${[['ti-id','Kartu putih polos','Misalnya kertas HVS, untuk kalibrasi warna.'],['ti-bulb','Cahaya dari depan','Hadap jendela, jangan membelakangi.'],['ti-device-mobile','Tambah ke Layar Utama','Di Safari ketuk Bagikan lalu Tambah ke Layar Utama, supaya foto tersimpan aman.']].map(x=>'<div class="li"><span class="ic"><i class="ti '+x[0]+'"></i></span><span class="t"><b>'+x[1]+'</b><span class="mut">'+x[2]+'</span></span></div>').join('')}</div>
+ <div class="pad" style="margin-top:24px"><button class="pri" data-a="onbdone" style="width:100%">Selesai</button></div>`,
+ home:()=>{const groups=[...new Set(AREAS.map(a=>a.g))],k=dk(Date.now()),ch=cfg.chal?Math.floor((Date.now()-new Date(cfg.chal).getTime())/864e5)+1:0;
+ return `${top('GlowUp','','<button class="ib" data-a="go" data-v="settings" aria-label="Setelan"><i class="ti ti-settings"></i></button>')}<div class="hero"><h1>Halo, <span>cantik</span></h1><p class="mut" style="margin:4px 0 0">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}${prof&&prof.conc.length?' · fokus: '+esc(prof.conc.join(', ').toLowerCase()):''}</p>${(()=>{const c=cycInfo();return c?'<button data-a="tab" data-v="cyc" style="margin-top:8px;min-height:34px;font-size:13px;border-radius:999px;background:var(--card);color:'+PH[c.phase].c+'"><i class="ti '+PH[c.phase].ic+'"></i> Hari ke-'+c.day+' · fase '+PH[c.phase].n.toLowerCase()+'</button>':''})()}</div>${alertHtml()}
+ ${!(navigator.standalone||matchMedia('(display-mode: standalone)').matches)?'<div class="ban" style="background:var(--ink);color:var(--bg)"><i class="ti ti-device-mobile"></i><div><b style="font-weight:500">Pasang di Layar Utama</b><br><span style="font-size:13px">Ketuk Bagikan <i class="ti ti-share-2" style="font-size:14px"></i> lalu Tambah ke Layar Utama, supaya foto tidak hilang.</span></div></div>':''}
+ ${!photos.length?'<div class="ban"><i class="ti ti-camera-heart"></i><div><b style="font-weight:500">Foto baseline</b><br><span style="font-size:13px">Mulai dari wajah depan hari ini.</span></div><button data-a="area" data-id="wajah_depan">Mulai</button></div>':''}
+ <div class="stats"><div class="st"><b>${streak()}</b><small>hari beruntun</small></div><div class="st"><b>${photos.length}</b><small>foto</small></div><div class="st"><b>${ch>0&&ch<=30?ch+'/30':new Set(photos.map(p=>p.area)).size}</b><small>${ch>0&&ch<=30?'challenge':'area'}</small></div></div>
+ ${groups.map(g=>'<div class="sec">'+g+'</div><div class="list">'+AREAS.filter(a=>a.g===g).map(a=>{const ps=ofArea(a.id),l=ps[0];
+  return '<button class="li" data-a="area" data-id="'+a.id+'"><span class="ic">'+(l?'<img src="'+l.img+'" alt="">':'<i class="ti '+a.ic+'"></i>')+'</span><span class="t"><b>'+a.label+'</b><span class="mut">'+(l?'Terakhir '+fd(l.ts):'Belum ada foto')+'</span></span><span class="cnt">'+(ps.length||'')+'</span><i class="ti ti-chevron-right mut"></i></button>'}).join('')+'</div>').join('')}
+ <p class="demo" style="padding-top:14px"><i class="ti ti-lock"></i> Foto tidak pernah dikirim ke mana pun.</p>`},
+ area:()=>{const a=A(S.area),ps=ofArea(a.id),key=p=>{const d=new Date(p.ts);if(S.grid==='month')return d.toLocaleDateString('id-ID',{month:'long',year:'numeric'});const m=new Date(d);m.setDate(d.getDate()-((d.getDay()+6)%7));return 'Minggu '+fd(m)};
+ const groups=S.grid==='all'?[['',ps]]:[...ps.reduce((mp,p)=>mp.set(key(p),[...(mp.get(key(p))||[]),p]),new Map())];
+ return `${top(a.label,'home')}<p class="pad mut" style="margin:0 0 10px">${a.tip}</p>
+ <div class="row pad"><button class="pri" data-a="shoot"><i class="ti ti-camera"></i> Foto baru</button><button data-a="sel" ${ps.length<2?'disabled':''}>${S.sel?'Batal':'Bandingkan'}</button></div>
+ ${S.sel?'<div class="row pad" style="margin-top:8px;align-items:center"><span class="mut" style="flex:1">Pilih 2 foto ('+S.cmp.length+'/2)</span><button class="pri" data-a="cmp" '+(S.cmp.length<2?'disabled':'')+'>Lihat</button></div>':''}
+ ${ps.length?'<div class="chips" style="margin-top:12px">'+chip('grid','all',S.grid==='all','Semua')+chip('grid','week',S.grid==='week','Mingguan')+chip('grid','month',S.grid==='month','Bulanan')+'</div>'+
+ groups.map(([g,xs])=>(g?'<div class="sec">'+g+'</div>':'<div style="height:6px"></div>')+'<div class="gal">'+xs.map(p=>'<button class="th'+(S.cmp.includes(p.id)?' sel':'')+'" data-a="ph" data-id="'+p.id+'" aria-label="Foto '+fd(p.ts)+'"><img src="'+p.img+'" alt=""><span>'+fd(p.ts)+'</span></button>').join('')+'</div>').join('')
+ :'<div class="empty"><i class="ti ti-photo-heart"></i>Belum ada foto.<br>Ambil foto pertama sebagai patokan.</div>'}`},
+ review:()=>{const p=S.pend,a=A(p.area),last=ofArea(a.id)[0],ck=checks(p.m,a.face),ok=ck.slice(0,-1).every(c=>c[0]);
+ return `${top(a.label,'area')}
+ <div class="stage" id="stage" ${S.calib?'style="outline:3px solid var(--acc);cursor:crosshair"':''}><img src="${p.img}" alt="Foto baru">${last&&!S.calib?'<img id="ghost" src="'+last.img+'" alt="" style="opacity:'+S.ghost/100+'">':''}${S.calib?'':guideSvg(a,ok)}${S.marks&&!S.calib?markSvg(p.m):''}<div class="pill">${S.calib?'Ketuk kartu putih di foto':ok?'Foto siap disimpan':'Ada yang perlu diperbaiki'}</div></div>
+ ${last&&!S.calib?'<label class="sl" for="gh">Bayangan foto lalu<input type="range" id="gh" min="0" max="70" step="1" value="'+S.ghost+'"></label>':''}
+ <div class="chips wrap" style="margin-top:8px"><button data-a="calib" aria-pressed="${S.calib}"><i class="ti ti-color-picker"></i> ${p.m.calib?'Kalibrasi ulang':'Kalibrasi warna'}</button>${p.m.spots&&p.m.spots.length?'<button data-a="marks" aria-pressed="'+S.marks+'"><i class="ti ti-circle-dot"></i> Penanda jerawat</button>':''}</div>
+ <div class="sec">Cek kualitas</div><div class="box" style="padding:2px 16px">${ck.map(c=>'<div class="ck"><i class="ti '+(c[0]?'ti-circle-check ok':'ti-alert-circle no')+'"></i>'+c[1]+'</div>').join('')}
+ <div class="ck"><i class="ti ti-shield-check ${p.m.conf>=70?'ok':'no'}"></i>Skor keyakinan ${p.m.conf}%</div></div>
+ <div class="sec">Skor${last?' (dibanding foto lalu)':''}</div>${scoreCards(p.m,last&&last.m)}${zoneBox(p.m)}
+ <p class="demo">Skor adalah perkiraan dari warna foto, bukan diagnosis. Penanda jerawat menandai titik kemerahan kecil dan bisa keliru.</p>
+ <div class="pad"><textarea id="note" placeholder="Catatan: produk yang dipakai, kondisi hari ini…" aria-label="Catatan"></textarea></div>
+ <div class="row pad" style="margin-top:10px"><button data-a="shoot">Ulangi</button><button class="pri" data-a="save">Simpan</button></div>`},
+ photo:()=>{const p=photos.find(x=>x.id===S.id),a=A(p.area),older=ofArea(a.id).filter(x=>x.ts<p.ts)[0];
+ return `${top(a.label,'area','<button class="ib" data-a="del" aria-label="Hapus foto"><i class="ti ti-trash"></i></button>')}
+ <div class="stage"><img src="${p.img}" alt="Foto ${fd(p.ts)}">${S.marks?markSvg(p.m):''}</div>
+ <p class="pad" style="font-weight:500;margin:8px 0 0">${new Date(p.ts).toLocaleString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'})}</p>
+ ${p.note?'<p class="pad mut" style="margin:2px 0 0">'+esc(p.note)+'</p>':''}
+ <div class="sec">Skor</div>${scoreCards(p.m,older&&older.m)}${zoneBox(p.m)}
+ ${S.confirm?'<div class="dlg"><b style="font-weight:500">Hapus foto ini?</b><p class="mut">Foto dihapus permanen dari perangkat ini.</p><div class="row"><button data-a="nodel">Batal</button><button class="pri" data-a="yesdel">Hapus</button></div></div>':''}`},
+ compare:()=>{const [o,n]=S.cmp.map(id=>photos.find(p=>p.id===id)).sort((a,b)=>a.ts-b.ts),days=Math.round((n.ts-o.ts)/864e5);
+ return `${top('Perbandingan','area')}<p class="pad mut" style="text-align:center;margin:0">${fd(o.ts)} → ${fd(n.ts)} · ${days} hari</p>
+ <div class="chips" style="justify-content:center">${chip('mode','slide',S.mode==='slide','Geser')+chip('mode','side',S.mode==='side','Berdampingan')}</div>
+ ${S.mode==='slide'?`<div class="stage"><img src="${n.img}" alt="Sesudah"><img id="old" src="${o.img}" alt="Sebelum" style="clip-path:inset(0 ${100-S.split}% 0 0)"><div id="div" style="position:absolute;top:0;bottom:0;left:${S.split}%;width:2px;background:#fff;transform:translateX(-50%)"></div><span class="tag" style="left:12px">Sebelum</span><span class="tag" style="right:12px">Sesudah</span></div>
+ <label class="sl" for="split">Geser<input type="range" id="split" min="0" max="100" step="1" value="${S.split}"></label>`
+ :`<div class="side"><div><img src="${o.img}" alt="Sebelum"><span class="tag" style="left:8px">Sebelum</span></div><div><img src="${n.img}" alt="Sesudah"><span class="tag" style="left:8px">Sesudah</span></div></div>`}
+ <div class="sec">Perubahan skor</div>${scoreCards(n.m,o.m)}
+ <div class="pad" style="margin-top:12px"><button data-a="collage" style="width:100%"><i class="ti ti-layout-columns"></i> Buat kolase untuk dibagikan</button></div>
+ ${S.col?'<div class="box" style="margin-top:10px;padding:10px"><img src="'+S.col+'" alt="Kolase sebelum dan sesudah" style="width:100%;border-radius:12px;display:block"><button class="pri" data-a="share" style="width:100%;margin-top:8px"><i class="ti ti-share"></i> Bagikan kolase</button></div>':''}
+ <p class="demo">Hijau berarti membaik. Bandingkan hanya foto dengan cahaya yang mirip.</p>`},
+ prog:()=>{const has=AREAS.filter(x=>ofArea(x.id).length);if(!has.length)return top('Progres')+'<div class="empty"><i class="ti ti-chart-line"></i>Belum ada foto. Ambil foto dulu di Beranda.</div><div class="sec">Kalender foto</div>'+calendar();
+ if(!S.pa||!ofArea(S.pa).length)S.pa=has[0].id;const a=A(S.pa),ms=metsFor(ofArea(S.pa)[0].m);if(!ms.some(m=>m[0]===S.pm))S.pm='L';
+ return `${top('Progres')}<div class="chips">${has.map(x=>chip('pa',x.id,S.pa===x.id,x.label)).join('')}</div>
+ <div class="chips">${ms.map(m=>chip('pm',m[0],S.pm===m[0],m[1])).join('')}</div>
+ ${a.guide==='face'&&!['acne','dark'].includes(S.pm)?'<div class="chips">'+['all',...ZONES.map(z=>z[0])].map(z=>chip('pz',z,S.pz===z,z==='all'?'Semua zona':z)).join('')+'</div>':''}
+ <div class="box" style="margin-top:8px">${chart()}<p class="mut" style="margin:4px 0 0">${MET.find(m=>m[0]===S.pm)[2]>0?'Naik berarti membaik.':'Turun berarti membaik.'} Garis putus-putus: mulai pakai produk.</p></div>
+ <div class="sec">Efek produk</div>${prodImpact()}
+ <div class="sec">Lihat perjalananmu</div><div class="list">
+ <button class="li" data-a="go" data-v="timelapse"><span class="ic"><i class="ti ti-movie"></i></span><span class="t"><b>Timelapse</b><span class="mut">Putar semua foto ${a.label.toLowerCase()}</span></span><i class="ti ti-chevron-right mut"></i></button>
+ <button class="li" data-a="go" data-v="report"><span class="ic"><i class="ti ti-report-analytics"></i></span><span class="t"><b>Laporan bulanan</b><span class="mut">Ringkasan, termasuk untuk dokter kulit</span></span><i class="ti ti-chevron-right mut"></i></button></div>
+ <div class="sec">Kalender foto</div>${calendar()}`},
+ timelapse:()=>{const ps=ofArea(S.pa).slice().reverse();if(!ps.length)return top('Timelapse','prog')+'<div class="empty">Belum ada foto.</div>';const i=Math.min(S.tl,ps.length-1),p=ps[i];
+ return `${top('Timelapse','prog')}<div class="stage"><img id="tlimg" src="${p.img}" alt="Foto ${fd(p.ts)}"><span class="tag" id="tldate" style="left:12px">${fd(p.ts)} · ${i+1}/${ps.length}</span></div>
+ <label class="sl" for="tls">Urutan<input type="range" id="tls" min="0" max="${ps.length-1}" step="1" value="${i}"></label>
+ <label class="sl" for="tlspd">Kecepatan<input type="range" id="tlspd" min="1" max="6" step="1" value="${S.tlSpd}"></label>
+ <div class="pad"><button class="pri" data-a="tlplay" style="width:100%"><i class="ti ${S.tlPlay?'ti-player-pause':'ti-player-play'}"></i> ${S.tlPlay?'Jeda':'Putar'}</button></div>
+ <p class="demo">Ekspor video MP4 segera hadir.</p>`},
+ report:()=>top('Laporan bulanan','prog')+reportHtml(),
+ jour:()=>{const k=dk(Date.now()),j=jour[k]||{};
+ return `${top('Jurnal')}<p class="pad mut" style="margin:0">${new Date().toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})}</p>
+ <div class="sec">Rutinitas hari ini</div><div class="box" style="padding:2px 16px">
+ <label class="tog"><input type="checkbox" data-j="pagi" ${j.pagi?'checked':''}> Skincare pagi</label>
+ <label class="tog"><input type="checkbox" data-j="malam" ${j.malam?'checked':''}> Skincare malam</label>
+ <label class="tog"><input type="checkbox" data-j="sunscreen" ${j.sunscreen?'checked':''}> Pakai sunscreen</label>
+</div><p class="demo">Haid dan mood dicatat di tab Siklus.</p>
+ <div class="sec">Catatan harian</div>
+ <div class="box f2"><div><label class="fl" for="j-tidur">Tidur (jam)</label><input type="number" id="j-tidur" data-j="tidur" min="0" max="24" step="0.5" value="${j.tidur??''}"></div>
+ <div><label class="fl" for="j-air">Air (gelas)</label><input type="number" id="j-air" data-j="air" min="0" max="30" step="1" value="${j.air??''}"></div>
+ <div><label class="fl" for="j-stres">Stres (1–5)</label><input type="number" id="j-stres" data-j="stres" min="1" max="5" step="1" value="${j.stres??''}"></div>
+ <div><label class="fl" for="j-makan">Makanan</label><input type="text" id="j-makan" data-j="makan" value="${esc(j.makan??'')}" placeholder="pedas, manis…"></div></div>
+ <div class="sec">Cuaca hari ini</div><div class="chips wrap">${['Cerah','Berawan','Hujan'].map(x=>chip('jw',x,j.cuaca===x,x)).join('')}${['UV rendah','UV sedang','UV tinggi'].map(x=>chip('ju',x,j.uv===x,x)).join('')}</div>
+ <p class="demo">Cuaca dan UV diisi manual, karena GlowUp tidak memakai internet.</p>
+ <div class="sec">Produk yang dipakai</div>
+ <div class="list">${prods.length?prods.map(p=>'<div class="li"><span class="ic"><i class="ti '+(p.time==='pagi'?'ti-sun':'ti-moon')+'"></i></span><span class="t"><b>'+esc(p.name)+'</b><span class="mut">'+(p.time==='pagi'?'Pagi':'Malam')+' · sejak '+fd(p.start)+'</span></span><button class="ib" data-a="delprod" data-id="'+p.id+'" aria-label="Hapus '+esc(p.name)+'"><i class="ti ti-x"></i></button></div>').join(''):'<div class="li mut">Belum ada produk.</div>'}</div>
+ <div class="box" style="margin-top:8px"><label class="fl" for="pn">Nama produk</label><input type="text" id="pn" placeholder="contoh: Serum niacinamide">
+ <div class="f2" style="margin-top:8px"><div><label class="fl" for="pd">Mulai dipakai</label><input type="date" id="pd" value="${k}"></div><div><span class="fl">Waktu</span><div class="row">${chip('pt','pagi',S.pt==='pagi','Pagi')+chip('pt','malam',S.pt==='malam','Malam')}</div></div></div>
+ <p id="perr" class="mut" style="color:var(--warn);margin:6px 0 0" aria-live="polite"></p>
+ <button class="pri" data-a="addprod" style="width:100%;margin-top:6px">Tambah produk</button></div>`},
+ you:()=>{const st=cfg.chal?new Date(cfg.chal):null,day=st?Math.floor((Date.now()-st.getTime())/864e5)+1:0,conc=prof&&prof.conc.length?prof.conc:CONC.slice(0,2);
+ let cells='';if(st)for(let i=0;i<30;i++){const d=new Date(st);d.setDate(st.getDate()+i);cells+='<span class="'+(doneDay(dk(d))?'d ':'')+(i+1===day?'n':'')+'">'+(i+1)+'</span>'}
+ return `${top('Untukmu')}<div class="sec">Saran hari ini</div><div class="box" style="padding:2px 16px">${tips().map(t=>'<div class="ck"><i class="ti ti-sparkles" style="color:var(--acc)"></i>'+t+'</div>').join('')}</div>
+ <p class="demo">Saran dibuat otomatis di perangkat dari skor dan jurnalmu. Saran AI (hanya mengirim angka skor, tanpa foto) segera hadir, dan mati secara bawaan.</p>
+ <div class="sec">Challenge 30 hari</div><div class="box">${st?'<div class="row" style="align-items:baseline"><span class="big">'+Math.min(day,30)+'</span><span class="mut" style="flex:1">/30 hari · mulai '+fd(st)+'</span></div><div class="ch30">'+cells+'</div><p class="mut" style="margin:10px 0 0">Kotak terisi jika hari itu ada foto atau rutinitas.</p><button data-a="chalstop" style="width:100%;margin-top:8px">Akhiri challenge</button>'
+ :'<b style="font-weight:500">Challenge glowing 30 hari</b><p class="mut" style="margin:4px 0 10px">Foto dan jalani rutinitas setiap hari, lalu lihat perubahannya di akhir.</p><button class="pri" data-a="chalgo" style="width:100%">Mulai challenge</button>'}</div>
+ <div class="sec">Bahan yang cocok untuk keluhanmu</div><div class="box" style="padding:2px 16px">${conc.map(c=>'<div class="rec"><b style="font-weight:500">'+c+'</b>'+RECS[c].map(r=>'<div class="zr" style="border:0;padding:4px 0"><span>'+r+'</span><a href="https://shopee.co.id/search?keyword='+encodeURIComponent(r)+'">Shopee</a><a href="https://www.tokopedia.com/search?q='+encodeURIComponent(r)+'">Tokopedia</a></div>').join('')+'</div>').join('')}</div>
+ <p class="demo">Rekomendasi bahan umum, bukan resep. Coba dulu di sedikit area kulit, dan konsultasikan ke dokter untuk keluhan yang berat.</p>`},
+ cyc:()=>{const ci=cycInfo(),k=dk(Date.now()),m=moods[k]||{},w=hardWindow(),mb=moodByDay();
+ if(!ci)return `${top('Siklus')}<p class="pad mut" style="margin:0">Catat haid supaya GlowUp bisa menunjukkan fase dan pola mood-mu.</p>
+ <div class="sec">Haid terakhir</div><div class="box"><label class="fl" for="cs">Hari pertama haid terakhir</label><input type="date" id="cs" value="${k}">
+ <div class="f2" style="margin-top:8px"><div><label class="fl" for="cl">Panjang siklus (hari)</label><input type="number" id="cl" min="18" max="45" step="1" value="${cyc.len}"></div><div><label class="fl" for="pl">Lama haid (hari)</label><input type="number" id="pl" min="2" max="10" step="1" value="${cyc.plen}"></div></div>
+ <button class="pri" data-a="cycsave" style="width:100%;margin-top:10px">Simpan</button></div>
+ <p class="demo">Kalau tidak yakin, biarkan 28 dan 5. Angkanya menyesuaikan otomatis setelah kamu mencatat beberapa siklus.</p>`;
+ const nx=Math.round((ci.next-new Date().setHours(0,0,0,0))/DAY),P=PH[ci.phase];
+ return `${top('Siklus')}${alertHtml()}
+ <div class="box" style="margin-top:8px">${ring(ci)}<p style="text-align:center;margin:4px 0 0;font-weight:500">${P.e}</p><p class="mut" style="text-align:center;margin:0">${nx>0?'Haid berikutnya sekitar '+fd(ci.next)+' ('+nx+' hari lagi)':nx===0?'Haid diperkirakan mulai hari ini':'Haid terlambat '+(-nx)+' hari dari perkiraan'}</p>
+ <div class="row" style="margin-top:10px"><button data-a="pstart">Haid hari ini</button><button data-a="go" data-v="cycset">Atur tanggal</button></div></div>
+ <div class="sec">Kalender siklus</div>${cycCal()}
+ <button class="sos" data-a="go" data-v="calm"><i class="ti ti-heart-handshake"></i> Lagi berat? Tenangkan diri</button>
+ <div class="sec">Check-in hari ini</div><div class="box">
+ <div class="moods">${MOODI.map((x,i)=>'<button data-a="mood" data-v="'+(i+1)+'" aria-pressed="'+(m.m===i+1)+'" aria-label="'+x[1]+'"><i class="ti '+x[0]+'"></i>'+x[1]+'</button>').join('')}</div>
+ <span class="fl" style="margin-top:12px">Yang kamu rasakan</span><div class="chips wrap" style="margin:4px 0 0">${EMO.map(x=>chip('emo',x,(m.emo||[]).includes(x),x)).join('')}</div>
+ <span class="fl" style="margin-top:10px">Gejala fisik</span><div class="chips wrap" style="margin:4px 0 0">${SYM.map(x=>chip('sym',x,(m.sym||[]).includes(x),x)).join('')}</div>
+ <label class="fl" for="tr" style="margin-top:10px">Pemicu (opsional)</label><input type="text" id="tr" data-m="tr" value="${esc(m.tr||'')}" placeholder="misalnya: kerjaan, chat, kurang tidur"></div>
+ <p class="demo">Tersimpan otomatis, hanya di perangkat ini.</p>
+ <div class="sec">Pola mood-mu sepanjang siklus</div><div class="box">
+ <div class="bars" role="img" aria-label="Rata-rata mood per hari siklus">${mb.avg.map((v,i)=>'<span title="Hari '+(i+1)+'" style="height:'+(v?v/5*100:3)+'%;background:'+(v?PH[phaseOf(i+1,mb.L)].c:'var(--line)')+'"></span>').join('')}</div>
+ <div class="row mut" style="justify-content:space-between;margin-top:4px"><span>Hari 1</span><span>Hari ${mb.L}</span></div>
+ <p style="margin:8px 0 0;font-size:14px">${mb.cycles>=2?(w.learned?'Biasanya hari ke-'+w.a+' sampai '+w.b+' terasa paling berat buatmu. Itu pola tubuhmu, bukan kelemahanmu.':'Belum terlihat hari yang konsisten berat. Bagus!'):'Isi check-in setiap hari. Polamu akan terlihat setelah sekitar 2 siklus.'}</p>
+ <div class="row" style="gap:12px;margin-top:8px">${Object.values(PH).map(p=>'<span class="mut" style="display:flex;align-items:center;gap:5px"><span class="dot" style="background:'+p.c+'"></span>'+p.n+'</span>').join('')}</div></div>
+ <div class="sec">Rencana per fase</div><div class="box" style="padding:2px 16px">${Object.entries(PH).map(([k,p])=>'<details class="ph" '+(k===ci.phase?'open':'')+'><summary><span class="dot" style="background:'+p.c+'"></span>'+p.n+(k===ci.phase?' <span class="mut">· sekarang</span>':'')+'<span class="mut" style="margin-left:auto;font-weight:400">'+p.e+'</span></summary><ul>'+p.do.map(x=>'<li>'+x+'</li>').join('')+'</ul><ul style="margin-top:4px">'+p.skin.map(x=>'<li>Kulit: '+x.charAt(0).toLowerCase()+x.slice(1)+'</li>').join('')+'</ul></details>').join('')}</div>
+ <div class="sec">Kulit dan fase siklus</div><div class="box">${skinByPhase()}</div>
+ <div class="sec">Kartu "tolong pahami aku"</div><div class="box"><div class="chips wrap" style="margin:0 0 8px">${['Dipeluk','Didengarkan tanpa dinasihati','Ruang sendiri sebentar','Dibelikan makanan kesukaan'].map(x=>chip('need',x,S.need===x,x)).join('')}</div>
+ <textarea id="card" aria-label="Isi kartu">${esc(cardText())}</textarea><button class="pri" data-a="copycard" style="width:100%;margin-top:8px">${S.copied?'Tersalin, tinggal tempel di chat':'Salin pesan'}</button></div>
+ <div class="list" style="margin-top:16px"><button class="li" data-a="go" data-v="cycrep"><span class="ic"><i class="ti ti-stethoscope"></i></span><span class="t"><b>Laporan untuk dokter</b><span class="mut">Mood dan gejala per fase</span></span><i class="ti ti-chevron-right mut"></i></button></div>`},
+ 
+ cycset:()=>`${top('Atur siklus','cyc')}<div class="box"><label class="fl" for="cs">Tambah hari pertama haid</label><input type="date" id="cs" value="${dk(Date.now())}"><button class="pri" data-a="padd" style="width:100%;margin-top:8px">Tambah</button>
+ <div class="f2" style="margin-top:12px"><div><label class="fl" for="cl">Panjang siklus awal</label><input type="number" id="cl" min="18" max="45" step="1" value="${cyc.len}"></div><div><label class="fl" for="pl">Lama haid</label><input type="number" id="pl" min="2" max="10" step="1" value="${cyc.plen}"></div></div><button data-a="cycnum" style="width:100%;margin-top:8px">Simpan angka</button></div>
+ <div class="sec">Tercatat</div><div class="list">${cyc.starts.slice().sort().reverse().map(k=>'<div class="li"><span class="ic"><i class="ti ti-droplet"></i></span><span class="t"><b>'+fd(dnum(k))+'</b></span><button class="ib" data-a="pdel" data-id="'+k+'" aria-label="Hapus '+fd(dnum(k))+'"><i class="ti ti-x"></i></button></div>').join('')||'<div class="li mut">Belum ada.</div>'}</div>`,
+ calm:()=>`${top('Tenangkan diri','cyc')}<p class="pad mut" style="margin:0;text-align:center">Tidak apa-apa merasa begini. Perasaan ini akan lewat. Pilih satu yang paling kamu butuhkan.</p>
+ <div class="sec">1. Napas pelan (1–2 menit)</div><div class="box" style="text-align:center"><div class="breath" id="br"><b>Siap?</b></div><button class="pri" data-a="breath" style="width:100%">${S.brOn?'Berhenti':'Mulai bernapas'}</button></div>
+ <div class="sec">2. Kembali ke sini (grounding)</div><div class="box" style="padding:2px 16px">${['Sebutkan 5 benda yang kamu lihat','Sentuh 4 benda di sekitarmu','Dengarkan 3 suara','Cium 2 aroma','Rasakan 1 rasa di mulutmu'].map((x,i)=>'<label class="tog"><input type="checkbox" id="g'+i+'"> '+x+'</label>').join('')}</div>
+ <div class="sec">3. Tumpahkan isi pikiran</div><div class="box"><textarea id="dump" placeholder="Tulis apa saja yang berputar di kepala. Tidak ada yang membaca."></textarea><button data-a="dumpclr" style="width:100%;margin-top:8px">Sudah lega, hapus tulisan</button></div>
+ <div class="sec">4. Cek pikiranmu</div><div class="box" style="padding:2px 16px">${['Ini fakta, atau perasaanku saat ini?','Apakah ini masih penting minggu depan?','Apa yang akan aku katakan ke sahabat yang mengalami ini?','Apakah ini mungkin karena fase siklusku?'].map(x=>'<div class="ck"><i class="ti ti-help-circle" style="color:var(--acc)"></i>'+x+'</div>').join('')}</div>
+ <div class="sec">5. Jeda sebelum bertindak</div><div class="box" style="text-align:center"><p class="mut" style="margin:0 0 6px">Tunggu 20 menit sebelum membalas chat atau mengambil keputusan.</p><div class="big" id="pz" aria-live="polite">${S.pause?'':'20:00'}</div><button class="pri" data-a="pause" style="width:100%;margin-top:10px">${S.pause?'Batalkan jeda':'Mulai jeda 20 menit'}</button></div>
+ <p class="demo" style="padding-top:14px">Kalau perasaanmu sangat berat atau kamu merasa tidak aman, hubungi orang terdekat atau layanan kesehatan jiwa 119 ekstensi 8.</p>`,
+ cycrep:()=>top('Laporan untuk dokter','cyc')+cycReport(),
+ settings:()=>`${top('Setelan','home')}
+ <div class="list">
+ <button class="li" data-a="reprof"><span class="ic"><i class="ti ti-user-heart"></i></span><span class="t"><b>Profil kulit</b><span class="mut">${prof?esc((prof.skin||'Jenis kulit belum dipilih')+(prof.conc.length?' · '+prof.conc.join(', '):'')):'-'}</span></span><i class="ti ti-chevron-right mut"></i></button>
+ <div class="li"><span class="ic"><i class="ti ti-bell"></i></span><span class="t"><b>Jam pengingat</b><span class="mut">Pasang juga di aplikasi Pengingat iPhone</span></span><input type="time" id="rem2" value="${cfg.remind}" style="width:auto" aria-label="Jam pengingat"></div>
+ <div class="li"><span class="ic"><i class="ti ti-lock"></i></span><span class="t"><b>Kunci</b><span class="mut">Pakai Face ID atau kode sandi iPhone. Jangan pinjamkan HP dalam keadaan terbuka.</span></span></div>
+ <div class="li"><span class="ic"><i class="ti ti-cloud-lock"></i></span><span class="t"><b>Backup terenkripsi</b><span class="mut">Simpan ke file milikmu untuk pindah HP (segera hadir)</span></span></div></div>
+ <div class="sec">Privasi</div><div class="box mut" style="font-size:14px">Foto disimpan hanya di perangkat ini dan tidak pernah dikirim. Foto tidak masuk ke Galeri dan tidak ikut iCloud. Kalau ikon GlowUp dihapus dari Layar Utama, datanya ikut terhapus.</div>
+ <div class="sec">Tentang</div><div class="box mut" style="font-size:14px">GlowUp memantau perubahan kosmetik dari foto yang konsisten. Periksakan ke dokter kulit bila ada luka yang tidak sembuh atau tahi lalat yang berubah.</div>
+ ${S.confirm?'<div class="dlg"><b style="font-weight:500">Hapus semua data?</b><p class="mut">Semua foto, jurnal, dan produk dihapus permanen.</p><div class="row"><button data-a="nodel">Batal</button><button class="pri" data-a="wipe">Hapus semua</button></div></div>':'<div class="pad" style="margin-top:16px"><button data-a="askwipe" style="width:100%;color:var(--warn);background:var(--card)">Hapus semua data</button></div>'}`};
+
+const TABS=[['home','ti-home','Beranda'],['prog','ti-chart-line','Progres'],['cyc','ti-moon-stars','Siklus'],['jour','ti-notebook','Jurnal'],['you','ti-sparkles','Untukmu']];
+const tabOf=v=>['area','review','photo','compare','settings'].includes(v)?'home':['calm','cycrep','cycset'].includes(v)?'cyc':['timelapse','report'].includes(v)?'prog':v;
+let timer=null;
+function go(v,o){if(timer){clearInterval(timer);timer=null;S.tlPlay=false}breathStop();if(paT){clearInterval(paT);paT=null;S.pause=0}S.copied=false;Object.assign(S,{v,confirm:false},o||{});render();scrollTo(0,0)}
+window.glowBack=()=>{const back={area:'home',settings:'home',review:'area',photo:'area',compare:'area',timelapse:'prog',report:'prog',calm:'cyc',cycrep:'cyc',cycset:'cyc'}[S.v];if(onb>0){onb--;render();return true}if(back){go(back);return true}if(S.v!=='home'&&onb<0){go('home');return true}return false};
+function render(){if(onb>=0){app.innerHTML=V['onb'+onb]();nav.innerHTML='';return}
+ app.innerHTML=V[S.v]();nav.innerHTML=TABS.map(t=>'<button data-t="'+t[0]+'" '+(tabOf(S.v)===t[0]?'aria-current="page"':'')+'><i class="ti '+t[1]+'" aria-hidden="true"></i>'+t[2]+'</button>').join('')}
+function tlShow(){const ps=ofArea(S.pa).slice().reverse(),p=ps[S.tl];if(!p)return;document.getElementById('tlimg').src=p.img;document.getElementById('tldate').textContent=fd(p.ts)+' · '+(S.tl+1)+'/'+ps.length;document.getElementById('tls').value=S.tl}
+function tlStart(){clearInterval(timer);timer=setInterval(()=>{const n=ofArea(S.pa).length;S.tl=(S.tl+1)%n;tlShow()},1400/S.tlSpd)}
+
+async function calibrate(fx,fy){const p=S.pend,im=await loadImg(p.img),c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+ const px=Math.round(fx*im.width),py=Math.round(fy*im.height),r=Math.max(4,Math.round(im.width/80)),d=x.getImageData(Math.max(0,px-r),Math.max(0,py-r),r*2,r*2).data;
+ let R=0,G=0,B=0,n=0;for(let i=0;i<d.length;i+=4){R+=d[i];G+=d[i+1];B+=d[i+2];n++}R/=n;G/=n;B/=n;
+ if(Math.min(R,G,B)<40){S.calib=false;render();const pl=app.querySelector('.pill');if(pl)pl.textContent='Titik terlalu gelap, ketuk kartu putih';return}
+ const t=(R+G+B)/3,gr=t/R,gg=t/G,gb=t/B,all=x.getImageData(0,0,c.width,c.height),q=all.data;for(let i=0;i<q.length;i+=4){q[i]=Math.min(255,q[i]*gr);q[i+1]=Math.min(255,q[i+1]*gg);q[i+2]=Math.min(255,q[i+2]*gb)}
+ x.putImageData(all,0,0);const url=c.toDataURL('image/jpeg',.88),im2=await loadImg(url),m=analyze(im2,p.area);m.calib=true;m.conf=Math.min(100,m.conf+10);S.pend={...p,img:url,m};S.calib=false;render()}
+
+nav.addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)go(b.dataset.t)});
+app.addEventListener('click',e=>{const st=e.target.closest('#stage');if(st&&S.calib){const r=st.getBoundingClientRect(),p=S.pend;loadImg(p.img).then(im=>{const sw=r.width,sh=r.height,s=Math.max(sw/im.width,sh/im.height),ox=(im.width*s-sw)/2,oy=(im.height*s-sh)/2;
+  calibrate(((e.clientX-r.left)+ox)/(im.width*s),((e.clientY-r.top)+oy)/(im.height*s))});return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,v=b.dataset.v;
+ if(a==='onb'){onb=+v;render();scrollTo(0,0)}
+ else if(a==='skin'){draft.skin=v;render()}
+ else if(a==='conc'){draft.conc=draft.conc.includes(v)?draft.conc.filter(x=>x!==v):[...draft.conc,v];render()}
+ else if(a==='onbdone'){const r=document.getElementById('rem');if(r){cfg.remind=r.value;ls.set('cfg',cfg);window.GlowUp&&GlowUp.setReminder(r.value)}prof={...draft};ls.set('prof',prof);onb=-1;go('home')}
+ else if(a==='reprof'){draft=prof?{skin:prof.skin,conc:[...prof.conc]}:{skin:'',conc:[]};onb=1;render()}
+ else if(a==='area'&&id)go('area',{area:id,sel:false,cmp:[]})
+ else if(a==='home'||a==='area'||a==='prog'||a==='cyc')go(a,{col:null})
+ else if(a==='go')go(v,{tl:0})
+ else if(a==='shoot'){const fc=A(S.area).face&&S.area!=='closeup'?'user':'environment';cam.setAttribute('capture',fc);window.GlowUp&&GlowUp.setFacing(fc);cam.value='';cam.click()}
+ else if(a==='sel'){S.sel=!S.sel;S.cmp=[];render()}
+ else if(a==='ph'){if(S.sel){S.cmp=S.cmp.includes(id)?S.cmp.filter(x=>x!==id):S.cmp.length<2?[...S.cmp,id]:S.cmp;render()}else go('photo',{id})}
+ else if(a==='cmp'&&S.cmp.length===2)go('compare',{split:50,col:null})
+ else if(a==='mode'){S.mode=v;render()}
+ else if(a==='grid'){S.grid=v;render()}
+ else if(a==='calib'){S.calib=!S.calib;render()}
+ else if(a==='marks'){S.marks=!S.marks;render()}
+ else if(a==='save'){const p=S.pend,rec={id:'p'+Date.now(),area:p.area,ts:Date.now(),img:p.img,note:(document.getElementById('note').value||'').trim(),m:p.m};photos.push(rec);dbDo(s=>s.put(rec));S.pend=null;go('area')}
+ else if(a==='del'||a==='askwipe'){S.confirm=true;render()}
+ else if(a==='nodel'){S.confirm=false;render()}
+ else if(a==='yesdel'){photos=photos.filter(p=>p.id!==S.id);dbDo(s=>s.delete(S.id));go('area')}
+ else if(a==='wipe'){photos=[];prods=[];jour={};moods={};cyc={starts:[],len:28,plen:5};ls.set('mood',{});ls.set('cyc',cyc);cfg.chal=null;dbDo(s=>s.clear());ls.set('prods',[]);ls.set('jour',{});ls.set('cfg',cfg);go('home')}
+ else if(a==='pa'){S.pa=v;S.pz='all';render()}
+ else if(a==='pm'){S.pm=v;render()}
+ else if(a==='pz'){S.pz=v;render()}
+ else if(a==='mon'){S.month+=+b.dataset.d;render()}
+ else if(a==='rmon'){S.rmon+=+b.dataset.d;render()}
+ else if(a==='pt'){S.pt=v;document.querySelectorAll('[data-a=pt]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))}
+ else if(a==='jw'||a==='ju'){const k=dk(Date.now()),j=jour[k]||(jour[k]={}),f=a==='jw'?'cuaca':'uv';j[f]=j[f]===v?'':v;ls.set('jour',jour);render()}
+ else if(a==='addprod'){const n=document.getElementById('pn').value.trim(),d=document.getElementById('pd').value;
+  if(!n){document.getElementById('perr').textContent='Isi nama produk dulu';return}
+  prods.push({id:'r'+Date.now(),name:n,time:S.pt,start:d||dk(Date.now())});ls.set('prods',prods);render()}
+ else if(a==='delprod'){prods=prods.filter(p=>p.id!==id);ls.set('prods',prods);render()}
+ else if(a==='collage'){const [o,n]=S.cmp.map(i=>photos.find(p=>p.id===i)).sort((x,y)=>x.ts-y.ts);b.disabled=true;collage(o,n).then(u=>{S.col=u;render()})}
+ else if(a==='tlplay'){S.tlPlay=!S.tlPlay;if(S.tlPlay)tlStart();else{clearInterval(timer);timer=null}const i=b.querySelector('i');i.className='ti '+(S.tlPlay?'ti-player-pause':'ti-player-play');b.lastChild.textContent=S.tlPlay?' Jeda':' Putar'}
+ else if(a==='tab')go(v)
+ else if(a==='cmon'){S.cmon=(S.cmon||0)+ +b.dataset.d;const y=scrollY;render();scrollTo(0,y)}
+ else if(a==='cycsave'||a==='cycnum'){const l=+document.getElementById('cl').value,pl=+document.getElementById('pl').value;if(l>=18&&l<=45)cyc.len=l;if(pl>=2&&pl<=10)cyc.plen=pl;
+  if(a==='cycsave'){const d=document.getElementById('cs').value;if(d&&!cyc.starts.includes(d))cyc.starts.push(d)}ls.set('cyc',cyc);a==='cycnum'?go('cyc'):render()}
+ else if(a==='pstart'||a==='padd'){const d=a==='pstart'?dk(Date.now()):document.getElementById('cs').value;if(d&&!cyc.starts.includes(d)){cyc.starts.push(d);ls.set('cyc',cyc)}a==='pstart'?render():go('cycset')}
+ else if(a==='pdel'){cyc.starts=cyc.starts.filter(x=>x!==id);ls.set('cyc',cyc);render()}
+ else if(a==='mood'||a==='emo'||a==='sym'){const k=dk(Date.now()),m=moods[k]||(moods[k]={});if(a==='mood')m.m=m.m===+v?0:+v;else{const l=m[a]||(m[a]=[]);m[a]=l.includes(v)?l.filter(x=>x!==v):[...l,v]}ls.set('mood',moods);const y=scrollY;render();scrollTo(0,y)}
+ else if(a==='need'){S.need=v;S.copied=false;const y=scrollY;render();scrollTo(0,y)}
+ else if(a==='copycard'){const t=document.getElementById('card').value;navigator.clipboard.writeText(t).then(()=>{S.copied=true;b.textContent='Tersalin, tinggal tempel di chat'},()=>{b.textContent='Tidak bisa menyalin, tekan lama teksnya'})}
+ else if(a==='breath'){if(S.brOn){breathStop();b.textContent='Mulai bernapas';const e=document.getElementById('br');e.style.transform='scale(.6)';e.firstChild.textContent='Siap?'}else{S.brOn=true;b.textContent='Berhenti';breathRun()}}
+ else if(a==='dumpclr'){document.getElementById('dump').value=''}
+ else if(a==='pause'){if(S.pause){clearInterval(paT);paT=null;S.pause=0;document.getElementById('pz').textContent='20:00';b.textContent='Mulai jeda 20 menit'}else{S.pause=Date.now()+20*60000;b.textContent='Batalkan jeda';pauseTick();paT=setInterval(pauseTick,1000)}}
+ else if(a==='share'){if(!S.col)return;if(window.GlowUp){GlowUp.shareImage(S.col);return}fetch(S.col).then(r=>r.blob()).then(bl=>{const f=new File([bl],'glowup-kolase.jpg',{type:'image/jpeg'});if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],title:'GlowUp'}).catch(()=>{});else{const l=document.createElement('a');l.href=S.col;l.download='glowup-kolase.jpg';l.click()}})}
+ else if(a==='chalgo'){cfg.chal=dk(Date.now());ls.set('cfg',cfg);render()}
+ else if(a==='chalstop'){cfg.chal=null;ls.set('cfg',cfg);render()}});
+
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='gh'){S.ghost=+t.value;const g=document.getElementById('ghost');if(g)g.style.opacity=S.ghost/100}
+ else if(t.id==='split'){S.split=+t.value;document.getElementById('old').style.clipPath='inset(0 '+(100-S.split)+'% 0 0)';document.getElementById('div').style.left=S.split+'%'}
+ else if(t.id==='tls'){S.tl=+t.value;tlShow()}
+ else if(t.id==='tlspd'){S.tlSpd=+t.value;if(S.tlPlay)tlStart()}
+ else if(t.id==='pn'){document.getElementById('perr').textContent=''}
+ else if(t.dataset.m){const k=dk(Date.now()),m=moods[k]||(moods[k]={});m[t.dataset.m]=t.value;ls.set('mood',moods)}
+ else if(t.id==='rem2'){cfg.remind=t.value;ls.set('cfg',cfg);window.GlowUp&&GlowUp.setReminder(t.value)}
+ else if(t.id==='lock'){window.GlowUp&&GlowUp.setLock(t.checked)}
+ else if(t.dataset.j){const k=dk(Date.now()),j=jour[k]||(jour[k]={});j[t.dataset.j]=t.type==='checkbox'?t.checked:t.value;ls.set('jour',jour)}});
+
+cam.addEventListener('change',()=>{const f=cam.files&&cam.files[0];if(!f)return;const r=new FileReader();
+ r.onload=async()=>{const im=await loadImg(r.result),M=1200,k=Math.min(1,M/Math.max(im.width,im.height)),c=document.createElement('canvas');
+  c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',.85),im2=await loadImg(url);go('review',{pend:{area:S.area,img:url,m:analyze(im2,S.area)},ghost:35,calib:false,marks:true})};r.readAsDataURL(f)});
+
+render();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+openDb().then(dbAll).then(ps=>{photos=ps;if(onb<0)render()});
+}
+</script>
+</body>
+</html>
